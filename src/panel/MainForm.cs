@@ -83,9 +83,15 @@ namespace SteamVrLock {
                 Font=new Font(face,size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel) };
             Controls.Add(label); label.BringToFront(); return label;
         }
-        void Card(int y,int height) {
-            var p=new Panel { BackColor=Surface, Location=new Point(22,y), Size=new Size(636,height) };
-            Controls.Add(p); p.SendToBack();
+        // DrawToBitmap can paint sibling panels over the controls in a preview.
+        // Paint both backdrops before the child controls, including when scrolled.
+        protected override void OnPaintBackground(PaintEventArgs e) {
+            base.OnPaintBackground(e);
+            Point offset=AutoScrollPosition;
+            using (var fill=new SolidBrush(Surface)) {
+                e.Graphics.FillRectangle(fill,22+offset.X,61+offset.Y,636,138);
+                e.Graphics.FillRectangle(fill,22+offset.X,246+offset.Y,636,119);
+            }
         }
         Button AddButton(string title,int x,int y,int width,Action run,bool primary=false) {
             var b=new Button { Text=title, Location=new Point(x,y), Size=new Size(width,40),
@@ -99,14 +105,12 @@ namespace SteamVrLock {
         void BuildLayout() {
             AddText(AppTitle,22,12,465,38,26,Ink,true);
             AddText("v1.0.0   /   Windows x64",468,15,190,30,14,Muted,false,false,true);
-            Card(61,138);
             headline=AddText("Waiting for SteamVR",38,69,606,38,25,Orange,true,true);
             details=AddText("Checking the driver connection…",38,108,604,27,14,Muted,false,true);
             enable=AddButton("Enable 3DoF",38,145,192,EnableLock,true);
             recenter=AddButton("Recenter XYZ",242,145,192,Recenter);
             release=AddButton("Restore 6DoF",446,145,196,delegate { Unlock("Full tracking requested."); });
             keys=AddText("Ctrl + Alt   /   F9   Toggle                  F10   Recenter                  F11   Restore 6DoF",24,203,632,32,14,Muted);
-            Card(246,119);
             AddText("POSITION   /   cm",38,250,151,31,13,Muted,true,true);
             AddText("Headset input",38,284,163,32,15,Ink,false,true);
             AddText("Driver output",38,321,163,32,15,Teal,true,true);
@@ -140,8 +144,24 @@ namespace SteamVrLock {
             Show(); PerformLayout(); Update();
             using (var image=new Bitmap(Width,Height)) {
                 DrawToBitmap(image,new Rectangle(Point.Empty,Size));
+                CheckExampleText(image,headline);
+                CheckExampleText(image,values[1,0]);
                 image.Save(output,ImageFormat.Png);
             }
+        }
+
+        void CheckExampleText(Bitmap image,Label label) {
+            // Both labels contain bright teal text in the offline example.
+            Point topLeft=label.PointToScreen(Point.Empty);
+            topLeft.Offset(-Left,-Top);
+            Rectangle bounds=Rectangle.Intersect(new Rectangle(topLeft,label.ClientSize),
+                new Rectangle(Point.Empty,image.Size));
+            for (int y=bounds.Top;y<bounds.Bottom;y++)
+                for (int x=bounds.Left;x<bounds.Right;x++) {
+                    Color pixel=image.GetPixel(x,y);
+                    if (pixel.G>150 && pixel.G-pixel.R>45) return;
+                }
+            throw new InvalidOperationException("Missing preview text: "+label.Text);
         }
 
         void RunUserAction(Action run) {

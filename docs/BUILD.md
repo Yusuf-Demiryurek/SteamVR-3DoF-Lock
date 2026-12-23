@@ -35,7 +35,11 @@ The example uses a deterministic horizontal displacement and yaw. It contains no
 
 ## GitHub Actions
 
-The workflow builds on pushes to `main`, pull requests, manual runs and tags beginning with `v`. It verifies the Linux simulation before compiling on Windows. The Actions artifact includes a portable ZIP, a SHA-256 file and a UI example. Only a tag push whose version matches `VERSION` can prepare a draft release. The release job is the only one with repository write permission.
+The workflow builds on pushes to `main`, pull requests, manual runs and tags beginning with `v`. It verifies the Linux simulation before compiling on Windows. The Actions artifact includes a portable ZIP, a SHA-256 file and a UI example. Only the release job has repository write permission.
+
+To prepare a draft, push a tag matching `v` plus `VERSION` or select that tag under **Actions → Build and verify → Run workflow**. Runs on branches only produce the downloadable artifact. An existing release is left unchanged.
+
+Tags retain their original workflow. For the original `v1.0.0` tag, open the successful tag run and download **Windows-x64**. Extract the outer archive, check the inner ZIP against `SHA256SUMS.txt`, then attach that ZIP and the checksum to a new draft for the existing tag. The original automated preview may omit controls. Check the real application before publishing.
 
 For a future release, update `VERSION`, assembly versions, panel version text, quick start and release notes, then commit and push. Tag that same commit with `v` followed by the version number. Review the draft, run the packaged application on a headset, and publish the draft from **Releases**. The CI check cannot validate live hardware or an individual game's rendering path.
 
