@@ -1,0 +1,36 @@
+name: Compatibility report
+description: Share a working setup or a tracking problem.
+title: "[Compatibility] Headset / game"
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Lock version and package
+      placeholder: "1.0.0, Windows release or local build"
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Headset, connection, SteamVR version and active runtime
+      description: Include the streaming app if applicable. Confirm whether the game actually uses SteamVR.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game and launch mode
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened while leaning, turning, recentering and restoring 6DoF?
+      description: Test seated with the rig stopped. Mention any other pose filters.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Optional diagnostics
+      description: Review the copied text first. Remove coordinates, names and paths you prefer to keep private.

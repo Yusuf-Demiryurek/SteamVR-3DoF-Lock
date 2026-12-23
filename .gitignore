@@ -1,0 +1,15 @@
+/build/
+/dist/
+.vs/
+.vscode/
+*.obj
+*.exp
+*.lib
+*.pdb
+*.dll
+*.exe
+*.user
+*.zip
+*.log
+Thumbs.db
+.DS_Store

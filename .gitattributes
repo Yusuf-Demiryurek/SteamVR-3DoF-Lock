@@ -1,0 +1,11 @@
+* text=auto
+*.cmd text eol=crlf
+*.cs text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.png binary
+*.gif binary
+*.mp4 binary
+third_party/openvr/* -text

@@ -1,0 +1,49 @@
+SteamVR 3DoF Lock 1.0.0 | Windows x64 | Experimental
+
+AI vibe coding project. ChatGPT generated the code, tests and documentation.
+The creator tested the earlier driver package with a Meta Quest 3 through
+SteamVR in Assetto Corsa, DiRT Rally 2.0 and NoLimits 2. The new English
+package still needs its own real-headset test.
+
+GET STARTED
+1. Extract the complete ZIP to a permanent, writable folder.
+2. Disable other pose filters, including OpenVR Motion Compensation.
+   Exit SteamVR completely.
+3. Run SteamVR-3DoF-Lock.exe. If this package contains Start.cmd instead,
+   double-click Start.cmd to compile the panel locally on its first run.
+   Use your normal Windows account.
+4. For an older installation in another folder, remove its registration
+   first. Keep its files for rollback. Select Install driver. If prompted,
+   choose SteamVR\bin\win64\vrpathreg.exe from your SteamVR installation.
+5. Connect the headset and launch SteamVR. Verify that ds3lock is enabled
+   under Settings > Startup / Shutdown > Manage Add-ons. Restart if needed.
+6. Sit down, keep the rig stopped, center the game view, then choose
+   Enable 3DoF. Keep the panel open. Turn your head and lean gently.
+   Confirm that the input changes and the driver output stays fixed.
+
+Ctrl + Alt + F9    Toggle the lock
+Ctrl + Alt + F10   Capture a new position while locked
+Ctrl + Alt + F11   Restore full tracking
+
+Release the lock before standing up. Stop if the view jumps or you feel
+unwell. The lock removes deliberate leaning too. It retains all rotation,
+including the rotation of the seat. It does not change Quest firmware.
+
+RUNNING A CHECK
+Check lock measures peak movement in the driver's own coordinate system.
+Read OpenVR pose requires a compatible SteamVR openvr_api.dll. It runs in
+a separate process. Both checks use eight seconds of motion. Neither can
+assess the final view in the headset.
+
+RECOVERY
+Close the panel to release the lock. The driver passes poses through after
+more than 1.5 s without the panel heartbeat. To unregister it, exit SteamVR,
+open the panel, select Remove driver, verify the paths and confirm.
+If the panel fails, quit SteamVR and run this in PowerShell from the
+extracted application folder, adapting the SteamVR path as necessary.
+
+& "C:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" removedriver "$PWD\ds3lock"
+
+This unsigned add-on runs inside vrserver and can conflict with updates,
+other tracking filters or anti-cheat software. Avoid protected sessions.
+Keep LICENSE.txt and LICENSE-Valve.txt with copies of this package.

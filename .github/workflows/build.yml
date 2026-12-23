@@ -1,0 +1,81 @@
+name: Build and verify
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash tests/run.sh
+
+  windows:
+    runs-on: windows-2025
+    needs: simulation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test the x64 driver, desktop app and OpenVR check
+        shell: cmd
+        run: scripts\Build-Windows.cmd
+      - name: Capture the offline panel example
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath '.\build\app\SteamVR-3DoF-Lock.exe' -ArgumentList '--preview','build\Panel-example.png' -WorkingDirectory $PWD.Path -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or !(Test-Path 'build/Panel-example.png')) { throw 'Offline UI check failed' }
+      - name: Package clean Windows binaries
+        shell: pwsh
+        run: |
+          $version = (Get-Content 'VERSION' -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag must match VERSION' }
+          $assets = @('SteamVR-3DoF-Lock.exe','PoseCheck.exe','LICENSE.txt','LICENSE-Valve.txt','QUICKSTART.txt',
+              'ds3lock/driver.vrdrivermanifest','ds3lock/bin/win64/driver_ds3lock.dll','ds3lock/resources/settings/default.vrsettings')
+          foreach ($item in $assets) {
+            if (!(Test-Path "build/app/$item" -PathType Leaf)) { throw "Missing $item" }
+          }
+          $name = "SteamVR-3DoF-Lock-v$version-Windows-x64.zip"
+          Compress-Archive -Path 'build/app/*' -DestinationPath "build/$name" -CompressionLevel Optimal
+          $sum = (Get-FileHash "build/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sum  $name" | Set-Content -Encoding ascii 'build/SHA256SUMS.txt'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Windows-x64
+          if-no-files-found: error
+          path: |
+            build/*.zip
+            build/SHA256SUMS.txt
+            build/Panel-example.png
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: windows
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: Windows-x64
+          path: release
+      - name: Verify the archive and prepare a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "SteamVR 3DoF Lock $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md \
+            release/*.zip release/SHA256SUMS.txt release/Panel-example.png
