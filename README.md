@@ -2,11 +2,15 @@
 
 **Keep your cockpit viewpoint in place while you look around.** This experimental Windows utility freezes the headset's X, Y and Z coordinates in SteamVR. Yaw, pitch and roll stay live. It works without a reference tracker, a controller mounted on the rig or changes to the headset firmware.
 
+## 🎥 Video Demo
+
+[![SteamVR 3DoF Lock Demo](https://img.youtube.com/vi/h_wIr7Izr_w/0.jpg)](https://youtu.be/h_wIr7Izr_w)
+
 > **AI disclosure — this is an AI vibe coding project.** The creator described the problem, guided development and tested the original driver on a real Quest 3. ChatGPT generated the implementation, tests and documentation. The code has not had an independent audit. Please review it before installing a driver inside SteamVR.
 
 ![Simulated top-down view. The input headset moves and rotates. The output headset rotates around a fixed point.](docs/media/rotation-only.gif)
 
-[Watch the eight-second MP4](docs/media/rotation-only.mp4) · [Still image](docs/media/motion-preview.png) · [Build from source](docs/BUILD.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+[Build from source](docs/BUILD.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 The illustration uses [synthetic motion passed through the C++ filter](tests/demo.cpp). It shows lateral movement and yaw. During use the lock holds all three coordinates at the position you choose.
 
