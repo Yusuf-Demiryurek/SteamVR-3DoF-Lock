@@ -62,3 +62,10 @@ The hook depends on SteamVR internals. Updates or conflicting drivers can preven
 Open an issue with the compatibility report template. It asks for the headset, connection method, runtime, game, launch mode and result. Review coordinates and any personal information before posting diagnostics.
 
 Original project files are distributed under the [MIT License](LICENSE). The bundled OpenVR header has its own [Valve license](third_party/openvr/LICENSE). See [third-party notices](THIRD_PARTY.md). This is an independent community project, unaffiliated with Valve or Meta.
+
+## ☕ Buy me a coffee
+
+If you find this project useful and feel like supporting
+my work, you can buy me a coffee. 😊
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/qnpizybfu)
