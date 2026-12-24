@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
@@ -21,7 +22,7 @@ namespace SteamVrLock {
         readonly Timer timer = new Timer { Interval=100 };
         readonly Label[,] values = new Label[2,3];
         Label headline, details, hint, registration, keys;
-        Button enable, release, recenter, test, probe, install, remove;
+        Button enable, release, recenter, install, remove;
         string tool;
         Link link;
         Sample sample;
@@ -41,7 +42,7 @@ namespace SteamVrLock {
             if (!preview && (!File.Exists(Path.Combine(driver,@"bin\win64\driver_ds3lock.dll")) ||
                     !File.Exists(Path.Combine(driver,"driver.vrdrivermanifest"))))
                 throw new FileNotFoundException("Extract the entire Windows ZIP, including the ds3lock folder.");
-            Text=AppTitle+"  1.0.0";
+            Text=AppTitle+"  1.1.0";
             Font=new Font("Segoe UI",10f);
             BackColor=Bg;
             ForeColor=Ink;
@@ -50,7 +51,7 @@ namespace SteamVrLock {
             MaximizeBox=false;
             FormBorderStyle=FormBorderStyle.FixedSingle;
             StartPosition=FormStartPosition.CenterScreen;
-            ClientSize=new Size(680,598);
+            ClientSize=new Size(680,584);
             BuildLayout();
             if (preview) return;
             if(Screen.PrimaryScreen.WorkingArea.Height < Height)
@@ -83,18 +84,46 @@ namespace SteamVrLock {
                 Font=new Font(face,size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel) };
             Controls.Add(label); label.BringToFront(); return label;
         }
-        // DrawToBitmap can paint sibling panels over the controls in a preview.
-        // Paint both backdrops before the child controls, including when scrolled.
         protected override void OnPaintBackground(PaintEventArgs e) {
             base.OnPaintBackground(e);
-            Point offset=AutoScrollPosition;
+            var g=e.Graphics;
+            g.TranslateTransform(AutoScrollPosition.X,AutoScrollPosition.Y);
             using (var fill=new SolidBrush(Surface)) {
-                e.Graphics.FillRectangle(fill,22+offset.X,61+offset.Y,636,138);
-                e.Graphics.FillRectangle(fill,22+offset.X,246+offset.Y,636,119);
+                g.FillRectangle(fill,24,76,632,148);
+                g.FillRectangle(fill,24,270,632,125);
+            }
+            using (var line=new Pen(ButtonFill)) {
+                g.DrawLine(line,40,310,640,310);
+                g.DrawLine(line,24,454,656,454);
+            }
+            g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var pen=new Pen(Teal,2)) {
+                g.DrawEllipse(pen,29,25,26,26);
+                g.DrawLine(pen,42,19,42,30);
+                g.DrawLine(pen,42,46,42,57);
+                g.DrawLine(pen,23,38,34,38);
+                g.DrawLine(pen,50,38,61,38);
+            }
+            using(var dot=new SolidBrush(Teal)) g.FillEllipse(dot,39,35,6,6);
+        }
+
+        sealed class PanelButton : Button {
+            bool hover;
+            protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover=true; Invalidate(); }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover=false; Invalidate(); }
+            protected override void OnPaint(PaintEventArgs e) {
+                Color fill=!Enabled?Color.FromArgb(34,45,61):
+                    hover?ControlPaint.Light(BackColor,.18f):BackColor;
+                e.Graphics.Clear(fill);
+                TextRenderer.DrawText(e.Graphics,Text,Font,ClientRectangle,
+                    Enabled?ForeColor:Color.FromArgb(143,161,182),
+                    TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix);
+                if (Focused && ShowFocusCues)
+                    ControlPaint.DrawFocusRectangle(e.Graphics,Rectangle.Inflate(ClientRectangle,-4,-4),ForeColor,fill);
             }
         }
         Button AddButton(string title,int x,int y,int width,Action run,bool primary=false) {
-            var b=new Button { Text=title, Location=new Point(x,y), Size=new Size(width,40),
+            var b=new PanelButton { Text=title, Location=new Point(x,y), Size=new Size(width,40),
                 BackColor=primary?Teal:ButtonFill, ForeColor=primary?Bg:Ink, FlatStyle=FlatStyle.Flat,
                 UseVisualStyleBackColor=false, Cursor=Cursors.Hand,
                 Font=new Font("Segoe UI",14,FontStyle.Bold,GraphicsUnit.Pixel) };
@@ -102,32 +131,58 @@ namespace SteamVrLock {
             b.Click+=delegate { RunUserAction(run); };
             Controls.Add(b); b.BringToFront(); return b;
         }
+
+        readonly ContextMenuStrip diagnostics=new ContextMenuStrip { ShowImageMargin=false };
+        ToolStripMenuItem test, probe;
+        ToolStripMenuItem AddDiagnostic(string title,string explanation,Action run) {
+            var item=new ToolStripMenuItem(title) {
+                ToolTipText=explanation, AccessibleDescription=explanation,
+                Padding=new Padding(8,6,8,6) };
+            item.Click+=delegate { RunUserAction(run); };
+            diagnostics.Items.Add(item);
+            return item;
+        }
+        protected override void Dispose(bool disposing) {
+            if(disposing && diagnostics!=null) diagnostics.Dispose();
+            base.Dispose(disposing);
+        }
         void BuildLayout() {
-            AddText(AppTitle,22,12,465,38,26,Ink,true);
-            AddText("v1.0.0   /   Windows x64",468,15,190,30,14,Muted,false,false,true);
-            headline=AddText("Waiting for SteamVR",38,69,606,38,25,Orange,true,true);
-            details=AddText("Checking the driver connection…",38,108,604,27,14,Muted,false,true);
-            enable=AddButton("Enable 3DoF",38,145,192,EnableLock,true);
-            recenter=AddButton("Recenter XYZ",242,145,192,Recenter);
-            release=AddButton("Restore 6DoF",446,145,196,delegate { Unlock("Full tracking requested."); });
-            keys=AddText("Ctrl + Alt   /   F9   Toggle                  F10   Recenter                  F11   Restore 6DoF",24,203,632,32,14,Muted);
-            AddText("POSITION   /   cm",38,250,151,31,13,Muted,true,true);
-            AddText("Headset input",38,284,163,32,15,Ink,false,true);
-            AddText("Driver output",38,321,163,32,15,Teal,true,true);
+            AddText(AppTitle,73,17,313,42,24,Ink,true);
+            AddText("v1.1.0",391,21,117,34,14,Muted,false,false,true);
+            var advanced=new PanelButton { Text="\u2699  Advanced", AccessibleName="Advanced diagnostics",
+                BackColor=Surface,ForeColor=Ink,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,
+                Location=new Point(526,19),Size=new Size(130,38),
+                Font=new Font("Segoe UI",15,FontStyle.Regular,GraphicsUnit.Pixel) };
+            advanced.FlatAppearance.BorderSize=0;
+            Controls.Add(advanced);
+            diagnostics.ShowItemToolTips=true;
+            test=AddDiagnostic("Check lock  ·  8 s","Compare headset input and driver output while 3DoF is active.",StartTest);
+            probe=AddDiagnostic("Read OpenVR pose","Read position and rotation from SteamVR in a separate window.",StartProbe);
+            diagnostics.Items.Add(new ToolStripSeparator());
+            AddDiagnostic("Copy diagnostics","Copy status and XYZ readings to the clipboard. Nothing is sent.",CopyDiagnostics);
+            advanced.Click+=delegate {
+                diagnostics.Show(advanced,new Point(advanced.Width,advanced.Height+4),ToolStripDropDownDirection.BelowLeft);
+            };
+            headline=AddText("Waiting for SteamVR",40,85,599,38,26,Orange,true,true);
+            details=AddText("Checking the driver connection…",40,124,599,26,14,Muted,false,true);
+            enable=AddButton("Enable 3DoF",40,166,192,EnableLock,true);
+            recenter=AddButton("Recenter XYZ",244,166,192,Recenter);
+            release=AddButton("Restore 6DoF",448,166,192,delegate { Unlock("Full tracking requested."); });
+            keys=AddText("Ctrl + Alt   /   F9   Toggle                  F10   Recenter                  F11   Restore 6DoF",33,225,620,43,14,Muted);
+            AddText("POSITION   /   cm",40,273,158,36,13,Muted,true,true);
+            AddText("Headset input",40,315,159,34,15,Ink,false,true);
+            AddText("Driver output",40,352,159,34,15,Teal,true,true);
             for (int j=0;j<3;j++){
-                int x=205+147*j;
-                AddText(new[]{"X","Y","Z"}[j],x,250,132,31,14,Muted,true,true,true);
+                int x=202+147*j;
+                AddText(new[]{"X","Y","Z"}[j],x,273,132,36,14,Muted,true,true,true);
                 for (int i=0;i<2;i++)
-                    values[i,j]=AddText("—",x,284+37*i,132,32,18,i==0?Ink:Teal,true,true,true,"Consolas");
+                    values[i,j]=AddText("—",x,315+37*i,132,34,19,i==0?Ink:Teal,true,true,true,"Consolas");
             }
-            test=AddButton("Check lock  ·  8 s",22,379,190,StartTest);
-            probe=AddButton("Read OpenVR pose",222,379,211,StartProbe);
-            AddButton("Copy diagnostics",443,379,215,CopyDiagnostics);
-            hint=AddText("Stay seated. Test with the rig stopped. Close the panel to release the lock.",24,425,634,47,15,Muted);
-            registration=AddText("Checking driver registration…",24,480,634,25,14,Muted);
-            install=AddButton("Install driver",22,514,313,delegate { RegisterDriver(true); });
-            remove=AddButton("Remove driver",345,514,313,delegate { RegisterDriver(false); });
-            AddText("Experimental OpenVR driver   /   Built with AI vibe coding",23,563,635,27,13,Muted);
+            hint=AddText("Stay seated. Test with the rig stopped. Close the panel to release the lock.",24,399,632,51,14,Muted);
+            registration=AddText("Checking driver registration…",24,458,632,36,14,Ink);
+            install=AddButton("Install driver",24,499,310,delegate { RegisterDriver(true); });
+            remove=AddButton("Remove driver",346,499,310,delegate { RegisterDriver(false); });
+            AddText("Experimental OpenVR driver   /   Built with AI vibe coding",24,546,632,30,13,Muted);
             enable.Enabled=recenter.Enabled=release.Enabled=test.Enabled=probe.Enabled=false;
             install.Enabled=remove.Enabled=false;
         }
@@ -142,6 +197,8 @@ namespace SteamVrLock {
             registration.Text="Driver registered   ·   SteamVR running";
             recenter.Enabled=release.Enabled=test.Enabled=probe.Enabled=true;
             Show(); PerformLayout(); Update();
+            if (diagnostics.Items.Count!=4 || Controls.OfType<Button>().Count()!=6)
+                throw new InvalidOperationException("Unexpected panel controls.");
             using (var image=new Bitmap(Width,Height)) {
                 DrawToBitmap(image,new Rectangle(Point.Empty,Size));
                 CheckExampleText(image,headline);
@@ -342,7 +399,7 @@ namespace SteamVrLock {
         }
         void CopyDiagnostics() {
             var text=new StringBuilder();
-            text.AppendLine(AppTitle+" 1.0.0 / Windows x64");
+            text.AppendLine(AppTitle+" 1.1.0 / Windows x64");
             text.AppendLine(registration.Text); text.AppendLine(headline.Text);
             text.AppendLine(details.Text);
             text.AppendLine("Requested "+link.Requested+" / active bit "+(sample!=null && sample.Active!=0));

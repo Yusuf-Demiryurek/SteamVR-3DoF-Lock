@@ -7,8 +7,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("SteamVR 3DoF Lock")]
 [assembly: AssemblyProduct("SteamVR 3DoF Lock")]
 [assembly: AssemblyDescription("Rotation-only headset tracking for seated SteamVR simulators. Built with AI vibe coding.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace SteamVrLock {
     internal static class Program {

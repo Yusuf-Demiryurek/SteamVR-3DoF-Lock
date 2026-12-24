@@ -21,6 +21,8 @@ If the registered path belongs to an old folder, use that exact absolute path in
 
 ## Understanding the readings
 
+In v1.1.0, open **⚙ Advanced** for the three diagnostic commands. Check lock requires an active lock. Read OpenVR pose requires SteamVR to be running.
+
 | Observation | Next check |
 | --- | --- |
 | Waiting for SteamVR | Check that SteamVR is running and `ds3lock` is enabled. Restart SteamVR after installation. |

@@ -1,8 +1,12 @@
-## SteamVR 3DoF Lock 1.0.0
+## SteamVR 3DoF Lock 1.1.0
 
 A Windows x64 tool for seated SteamVR simulators. Anchor headset position at your seat, keep yaw, pitch and roll, and restore normal tracking with **Ctrl + Alt + F11**.
 
-**AI vibe coding disclosure** — ChatGPT generated the code, tests and documentation from the creator's requirements and feedback. The original filter was tested on a Meta Quest 3 through SteamVR with Assetto Corsa, DiRT Rally 2.0 and NoLimits 2. Those reports cover the earlier v0.2 package. Real-headset verification of this new Windows build is pending.
+**AI vibe coding disclosure** — ChatGPT generated the code, tests and documentation from the creator's requirements and feedback. The original filter was tested on a Meta Quest 3 through SteamVR with Assetto Corsa, DiRT Rally 2.0 and NoLimits 2. The creator also confirmed that v1.0.0 worked. Version 1.1.0 still needs a headset test.
+
+### What's new
+
+The main panel keeps five everyday controls and live XYZ readings. Open **⚙ Advanced** for **Check lock**, **Read OpenVR pose** and **Copy diagnostics**. Hover over each tool for a short explanation. The driver and shortcuts are unchanged.
 
 ### What's included
 

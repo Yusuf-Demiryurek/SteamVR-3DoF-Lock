@@ -1,4 +1,4 @@
-SteamVR 3DoF Lock 1.0.0 | Windows x64 | Experimental
+SteamVR 3DoF Lock 1.1.0 | Windows x64 | Experimental
 
 AI vibe coding project. ChatGPT generated the code, tests and documentation.
 The creator tested the earlier driver package with a Meta Quest 3 through
@@ -29,7 +29,9 @@ Release the lock before standing up. Stop if the view jumps or you feel
 unwell. The lock removes deliberate leaning too. It retains all rotation,
 including the rotation of the seat. It does not change Quest firmware.
 
-RUNNING A CHECK
+OPTIONAL CHECKS
+Open Advanced (gear icon) to find the three diagnostic tools.
+Copy diagnostics copies status and XYZ values to the local clipboard.
 Check lock measures peak movement in the driver's own coordinate system.
 Read OpenVR pose requires a compatible SteamVR openvr_api.dll. It runs in
 a separate process. Both checks use eight seconds of motion. Neither can

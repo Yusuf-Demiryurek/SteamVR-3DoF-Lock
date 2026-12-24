@@ -47,7 +47,9 @@ Other headsets, connection methods and games remain unverified. Only poses that 
 
 Recenter XYZ changes position only. Use the game's own control for viewing direction. If another program owns a shortcut, use the corresponding button.
 
-**Check lock** compares input and output over eight seconds. **Read OpenVR pose** starts a separate read-only client check when a compatible OpenVR library is available. Neither check sees the final image in the headset.
+## Optional diagnostics
+
+Open **⚙ Advanced** in the top right. Hover over any command for help. **Copy diagnostics** copies status and XYZ readings to the local clipboard. **Check lock** compares input and output over eight seconds. **Read OpenVR pose** starts a separate read-only client check when a compatible OpenVR library is available. Neither check sees the final image in the headset.
 
 ## How it works and what can go wrong
 
